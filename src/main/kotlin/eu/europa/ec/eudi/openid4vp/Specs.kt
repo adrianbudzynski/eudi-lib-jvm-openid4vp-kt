@@ -85,6 +85,7 @@ object OpenId4VPSpec {
     const val VP_FORMATS_SUPPORTED = "vp_formats_supported"
 
     const val JWKS: String = "jwks"
+    const val LOGO_URI: String = "logo_uri"
     const val RESPONSE_ENCRYPTION_METHODS_SUPPORTED: String = "encrypted_response_enc_values_supported"
     const val RESPONSE_ENCRYPTION_METHODS_SUPPORTED_DEFAULT: String = "A128GCM"
 

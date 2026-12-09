@@ -30,6 +30,9 @@ import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import java.net.URI
+import java.net.URISyntaxException
 import java.text.ParseException
 
 internal object ClientMetaDataValidator {
@@ -75,8 +78,18 @@ internal object ClientMetaDataValidator {
             if (null != query) vpFormats(unvalidated, query, walletSupportedVpFormats)
             else unvalidated.vpFormatsSupported
 
-        return ValidatedClientMetaData(responseEncryptionSpecification, vpFormatsSupported)
+        return ValidatedClientMetaData(responseEncryptionSpecification, vpFormatsSupported, logoUri(unvalidated))
     }
+}
+
+private fun logoUri(unvalidated: UnvalidatedClientMetaData): URI? {
+    val value = (unvalidated.logoUri as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+    val uri = try {
+        URI(value)
+    } catch (_: URISyntaxException) {
+        return null
+    }
+    return uri.takeIf { it.isAbsolute && it.scheme.equals("https", ignoreCase = true) && !it.host.isNullOrBlank() }
 }
 
 private fun jwks(unvalidated: UnvalidatedClientMetaData): JWKSet? {

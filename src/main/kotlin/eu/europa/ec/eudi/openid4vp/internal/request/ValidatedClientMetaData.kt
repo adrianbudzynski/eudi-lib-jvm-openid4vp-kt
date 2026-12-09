@@ -21,16 +21,20 @@ import eu.europa.ec.eudi.openid4vp.VpFormatsSupported
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import java.net.URI
 
 @Serializable
 internal data class UnvalidatedClientMetaData(
     @SerialName(OpenId4VPSpec.JWKS) val jwks: JsonObject? = null,
     @SerialName(OpenId4VPSpec.RESPONSE_ENCRYPTION_METHODS_SUPPORTED) val responseEncryptionMethodsSupported: List<String>? = null,
     @SerialName(OpenId4VPSpec.VP_FORMATS_SUPPORTED) @Required val vpFormatsSupported: VpFormatsSupported,
+    @SerialName(OpenId4VPSpec.LOGO_URI) val logoUri: JsonElement? = null,
 )
 
 internal data class ValidatedClientMetaData(
     val responseEncryptionSpecification: ResponseEncryptionSpecification? = null,
     val vpFormatsSupported: VpFormatsSupported,
+    val logoUri: URI? = null,
 )

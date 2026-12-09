@@ -39,6 +39,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.TestInstance
+import java.net.URI
 import java.net.URLEncoder
 import java.time.Clock
 import java.util.*
@@ -440,6 +441,51 @@ class UnvalidatedRequestResolverTest {
             val request = resolution.assertIsSuccess()
 
             assertNull(request.vpFormatsSupported)
+        }
+
+        private suspend fun resolveWithLogoUri(logoUriJson: String?): ResolvedRequestObject {
+            val clientMetadata =
+                """ {
+                     "vp_formats_supported": $vpFormatsJO
+                     ${logoUriJson?.let { ", \"logo_uri\": $it" } ?: ""}
+                    }
+                """.trimIndent().let {
+                    URLEncoder.encode(it, "UTF-8")
+                }
+            val authRequest =
+                "https://client.example.org/universal-link?" +
+                    "response_type=vp_token" +
+                    "&client_id=redirect_uri%3Ahttps%3A%2F%2Fclient.example.org%2Fcb" +
+                    "&redirect_uri=https%3A%2F%2Fclient.example.org%2Fcb" +
+                    "&nonce=n-0S6_WzA2Mj" +
+                    "&dcql_query=$dcqlQueryURLEncoded" +
+                    "&client_metadata=$clientMetadata"
+
+            return resolver().resolveRequestUri(authRequest).assertIsSuccess()
+        }
+
+        @Test
+        fun `https logo_uri in client metadata is exposed in the resolved authorization request`() = runTest {
+            val request = resolveWithLogoUri("\"https://client.example.org/assets/logo.png\"")
+
+            assertEquals(URI("https://client.example.org/assets/logo.png"), request.clientLogoUri)
+        }
+
+        @Test
+        fun `missing or unusable logo_uri in client metadata is ignored without failing resolution`() = runTest {
+            listOf(
+                null,
+                "\"http://client.example.org/assets/logo.png\"",
+                "\"/assets/logo.png\"",
+                "\"https://\"",
+                "\"not a uri\"",
+                "42",
+                "{}",
+            ).forEach { logoUriJson ->
+                val request = resolveWithLogoUri(logoUriJson)
+
+                assertNull(request.clientLogoUri, "logo_uri=$logoUriJson")
+            }
         }
 
         @Test

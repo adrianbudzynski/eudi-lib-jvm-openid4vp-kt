@@ -307,6 +307,7 @@ value class VerifierInfo(val attestations: List<Attestation>) : java.io.Serializ
  * @property vpFormatsSupported Populated when client metadata are provided along with the request. It contains the formats
  *   that both wallet and requester support. It is calculated by comparing wallet's configuration
  *   (@see [OpenId4VPConfig].vpFormatsSupported)and the formats passed in request's client metadata.
+ * @property clientLogoUri The `logo_uri` from the request's client metadata, when present and an absolute `https` URI
  */
 data class ResolvedRequestObject(
     val client: Client,
@@ -318,6 +319,7 @@ data class ResolvedRequestObject(
     val query: DCQL,
     val transactionData: List<TransactionData>?,
     val verifierInfo: VerifierInfo?,
+    val clientLogoUri: URI? = null,
 ) : java.io.Serializable
 
 /**

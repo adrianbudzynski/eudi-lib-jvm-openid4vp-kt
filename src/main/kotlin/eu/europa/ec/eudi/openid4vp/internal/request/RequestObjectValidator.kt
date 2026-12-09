@@ -56,6 +56,7 @@ internal class RequestObjectValidator(private val openId4VPConfig: OpenId4VPConf
             transactionData = transactionData,
             verifierInfo = verifierInfo,
             state = null,
+            clientLogoUri = clientMetaData?.logoUri,
         )
     }
 
@@ -92,6 +93,7 @@ internal class RequestObjectValidator(private val openId4VPConfig: OpenId4VPConf
             query = query,
             transactionData = transactionData,
             verifierInfo = verifierInfo,
+            clientLogoUri = clientMetaData?.logoUri,
         )
     }
 
